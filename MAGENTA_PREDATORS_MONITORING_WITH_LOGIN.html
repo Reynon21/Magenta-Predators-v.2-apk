@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a90072">
+<title>MAGENTA PREDATORS | Monitoring</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0710;--panel:#19101d;--panel2:#241326;--line:#56304e;--pink:#f000a8;--pink2:#a90072;--text:#fff;--muted:#cbb8ca;--green:#20d99a;--red:#ff6475;--yellow:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#52063d 0,#1a0d20 42%,var(--bg) 100%);color:var(--text);font:12px Arial,Helvetica,sans-serif}
+header{padding:18px 12px 14px;text-align:center;background:linear-gradient(120deg,#390027,#a90072 52%,#350026);border-bottom:2px solid var(--pink)}
+h1{font-size:clamp(20px,4vw,30px);letter-spacing:1.4px;margin:0;font-weight:900}
+.subtitle{font-size:10px;letter-spacing:2px;color:#ffe0f4;margin-top:5px}
+main{width:min(1600px,98%);margin:12px auto 30px}
+.panel{background:#160e19ed;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.detail{background:var(--panel2);border:1px solid #492441;border-radius:7px;padding:7px 9px;min-width:0}
+.detail small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+.detail strong{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+select,input,button{font:inherit;color:var(--text);background:#211426;border:1px solid #754265;border-radius:6px;padding:7px 9px}
+button{cursor:pointer;font-weight:700}
+button.primary{background:linear-gradient(120deg,#e91aa2,#8e005f);border-color:#ff70ce}
+button:disabled{opacity:.5;cursor:wait}
+#search{min-width:180px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.present{color:var(--green)}.absent{color:var(--red)}.late{color:var(--yellow)}
+.status-dot.present{background:var(--green)}.status-dot.absent{background:var(--red)}.status-dot.late{background:var(--yellow)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.tab{padding:6px 11px;font-size:10px}.tab.active{background:#b5007b;border-color:#ff75d2}
+.table-wrap{overflow:auto;max-height:72vh;border:1px solid #56304e;border-radius:8px;background:#100b13}
+table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+th,td{border-right:1px solid #352238;border-bottom:1px solid #352238;padding:4px 3px;text-align:center;white-space:nowrap;height:27px}
+thead th{position:sticky;top:0;z-index:3;background:#32152f;color:#ffd8ef;font-size:9px;line-height:1.15}
+th.name,td.name{position:sticky;left:0;text-align:left;min-width:145px;max-width:190px;padding-left:8px;background:#1b1120;z-index:2}
+thead th.name{z-index:5;background:#43133a}
+th.total,td.total{min-width:34px;background:#211326;font-weight:700}
+td.day{min-width:25px;width:25px;padding:2px}
+td.day .mark{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;border-radius:4px;font-size:10px;font-weight:900}
+.mark.P{background:#0d543e;color:#8fffd2}.mark.A{background:#692334;color:#ffc1ca}.mark.L{background:#634b16;color:#ffdf8b}
+.mark.empty{color:#695a6c;background:#211a24}
+tfoot td{position:sticky;bottom:0;background:#29152a;z-index:2;font-weight:700;color:#f5d4e9}
+tfoot td.name{z-index:4;background:#39172f}
+.group-label td{background:#2a1329;color:#ff8ad7;font-weight:900;text-align:left;letter-spacing:1px;padding:7px 8px}
+.muted{color:var(--muted)}.statusline{font-size:10px;color:var(--muted)}.error{color:#ff9aa5}.good{color:#7fffc7}
+.empty-state{padding:22px;text-align:center;color:var(--muted)}
+@media(max-width:650px){main{width:99%}.details{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:7px}#search{min-width:130px;flex:1}th.name,td.name{min-width:125px}table{font-size:10px}}
+</style>
+</head>
+<body>
+
+<div id="loginGate" class="login-gate">
+  <section class="login-card">
+    <div class="login-mark">MP</div>
+    <h2>MAGENTA PREDATORS</h2>
+    <p class="login-subtitle">AUTHORIZED LOGIN</p>
+    <form id="mpLoginForm">
+      <label for="mpUsername">Username</label>
+      <input id="mpUsername" type="text" autocomplete="username" placeholder="Enter username" required minlength="3">
+      <label for="mpPassword">Password</label>
+      <div class="mp-password-wrap">
+        <input id="mpPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button type="button" id="mpTogglePassword" class="mp-toggle">SHOW</button>
+      </div>
+      <button type="submit" id="mpLoginButton" class="mp-login-button">LOG IN</button>
+      <p id="mpLoginMessage" class="mp-login-message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+<style>
+.login-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#52063d 0,#1a0d20 48%,#0b0710 100%);font-family:Arial,Helvetica,sans-serif;color:#fff}
+.login-card{width:100%;max-width:390px;padding:30px 26px;background:#19101d;border:1px solid #754265;border-radius:18px;box-shadow:0 18px 55px #000b}
+.login-mark{width:58px;height:58px;margin:0 auto 15px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#a90072,#f000a8);font-weight:900;font-size:20px}
+.login-card h2{text-align:center;font-size:20px;letter-spacing:1px;margin:0 0 7px}
+.login-subtitle{text-align:center;color:#e9badb;font-size:11px;letter-spacing:2px;margin:0 0 25px}
+.login-card label{display:block;text-align:left;color:#f5dced;font-size:12px;margin:0 0 7px}
+.login-card input{width:100%;padding:13px;border:1px solid #754265;border-radius:8px;background:#100b13;color:#fff;font-size:14px;margin:0 0 17px;outline:none}
+.login-card input:focus{border-color:#f000a8;box-shadow:0 0 0 3px #f000a822}
+.mp-password-wrap{position:relative}.mp-password-wrap input{padding-right:70px}
+.mp-toggle{position:absolute;right:8px;top:7px;padding:6px 8px;background:transparent;border:0;color:#ff8ad7;font-size:11px}
+.mp-login-button{width:100%;padding:13px;border:1px solid #ff70ce;border-radius:8px;background:linear-gradient(120deg,#e91aa2,#8e005f);color:#fff;font-weight:800;cursor:pointer}
+.mp-login-button:disabled{opacity:.6;cursor:wait}
+.mp-login-message{min-height:18px;text-align:center;font-size:12px;margin:13px 0 0;color:#ff9aa5}
+body.mp-authenticated .login-gate{display:none}
+</style>
+
+<header><h1>MAGENTA PREDATORS</h1><div class="subtitle">ATTENDANCE MONITORING TABLE</div></header>
+<main>
+ <section class="panel details">
+  <div class="detail"><small>Organization</small><strong>MAGENTA PREDATORS</strong></div>
+  <div class="detail"><small>Group</small><strong id="groupInfo">All Groups</strong></div>
+  <div class="detail"><small>Coverage</small><strong id="dateRange">December 8–31, 2026</strong></div>
+  <div class="detail"><small>Philippine Date</small><strong id="today">Loading…</strong></div>
+ </section>
+ <section class="panel">
+  <div class="toolbar">
+   <div class="controls"><strong id="currentDay">TODAY</strong><span class="statusline" id="midnight"></span></div>
+   <div class="controls"><input id="search" type="search" placeholder="Search member…"><button class="primary" id="exportAll">EXPORT ALL CSV</button></div>
+  </div>
+  <div class="legend">
+   <span><i class="dot status-dot present"></i>PRESENT (P)</span>
+   <span><i class="dot status-dot absent"></i>ABSENT (A)</span>
+   <span><i class="dot status-dot late"></i>LATE (L)</span>
+   <span>— No record · Tap a day cell to edit</span>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="controls csv-controls">
+   <button id="csvOG1">OG1 DOWNLOAD CSV</button><button id="csvOG2">OG2 DOWNLOAD CSV</button>
+   <button id="csvOG3">OG3 DOWNLOAD CSV</button><button id="csvSpecial">PATRON &amp; HITMAN DOWNLOAD CSV</button>
+   <button class="primary" id="exportGroup">DOWNLOAD SELECTED GROUP CSV</button>
+  </div>
+  <div class="statusline" id="connection">Connecting to Firebase…</div>
+ </section>
+ <section class="panel">
+  <div class="toolbar"><strong id="tableTitle">DECEMBER 2026 · DAILY ATTENDANCE</strong><span class="statusline" id="summary"></span></div>
+  <div class="table-wrap" id="tableWrap"><div class="empty-state">Loading attendance records…</div></div>
+ </section>
+ <p class="statusline" style="text-align:center">Live Firebase monitor · Manila date updates automatically at 12:00 AM. Tap any date cell to correct a record.</p>
+</main>
+<div class="notice" id="notice"></div>
+<style>
+.csv-controls{margin:9px 0}.csv-controls button{font-size:10px;padding:7px 8px}
+.dayhead.today-col,.today-col{background:#542044!important;box-shadow:inset 0 0 0 1px #ff70ce}
+td.day button.mark{border:0;padding:0;cursor:pointer;width:19px;height:19px}
+td.day button.mark:hover{outline:1px solid #fff}
+td.day button.mark.empty{color:#a99aaa}
+.notice{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:none;z-index:20;background:#241326;border:1px solid #20d99a;border-radius:8px;padding:10px 14px;max-width:92%;box-shadow:0 5px 25px #0009}
+.notice.show{display:block}.notice.error{border-color:#ff6475}
+@media(max-width:650px){.csv-controls button{flex:1 1 46%}.toolbar{align-items:flex-start}.statusline#midnight{font-size:9px}}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyDxG85ONKPf3m1uHcmTdbQjlCu-OJDf3Oc",
+  authDomain:"mpmagenta-d5cfe.firebaseapp.com",
+  databaseURL:"https://mpmagenta-d5cfe-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"mpmagenta-d5cfe",
+  storageBucket:"mpmagenta-d5cfe.firebasestorage.app",
+  messagingSenderId:"11232864092",
+  appId:"1:11232864092:web:1f46b8bcd24acb1d75c399"
+};
+
+const GROUPS = {
+ OG1:["Drixxx","Brex","DonShijou","RobinhoodXD","Eseng Ng Tondo","Virginizer","grggmrtn","kingberuu","Mr Jhaycee","Jazriel","Saavedrabini","DON_HARRIS","MommyC","MARKIII","GABINO","NickSmith","LONGSKIE","Boss r","(SopHiaaa)","Jokers","neumun/ClaireRedfield","Ko Jack","ZeusGrey"],
+ OG2:["Azaleaa","Kirito","Empress","Poy Je","isko","RyoTA","MX Fang","MASARO","TUKLAS","Elkushi","RV01","Speedy","kkknasty","gurly","K4RMAAA","TokyA","TakNayDamo","19 TAU GAMMA 68","Blakar","Dobs Maclear"],
+ OG3:["Gooojameesss","Shichiya","Binarubal","eyka","ZYTE","SOBS","babushiren","JENOVAH","THE LITTLE CUB","JOMI","Naori","MOGS","hahahahahahaha","BHOOSPADS","Patzy","ELKYLE","yurutzuki","Joker Ney","Binxie","FUTHAI","Princess213"],
+ HITMAN:["KARNELY"], PATRON:["leone"]
+};
+const START_DAY=8, END_DAY=31, YEAR=2026, MONTH=12;
+const $=id=>document.getElementById(id);
+
+const app=initializeApp(firebaseConfig), db=getDatabase(app);
+
+// Login uses the separate Firebase project supplied for username/password authentication.
+// Attendance data continues to use the original Magenta Predators Realtime Database.
+const loginFirebaseConfig = {
+  apiKey: "AIzaSyBBJdPtmCU9Qvee4QZJWzCbh2i_rvqAJFs",
+  authDomain: "login-site-a7a00.firebaseapp.com",
+  projectId: "login-site-a7a00",
+  storageBucket: "login-site-a7a00.firebasestorage.app",
+  messagingSenderId: "43404724694",
+  appId: "1:43404724694:web:4653924e17dcfdd9c97c77",
+  measurementId: "G-31J2MESTP5"
+};
+const loginApp = initializeApp(loginFirebaseConfig, "magentaPredatorsLogin");
+const loginAuth = getAuth(loginApp);
+const loginForm = document.getElementById("mpLoginForm");
+const loginUsername = document.getElementById("mpUsername");
+const loginPassword = document.getElementById("mpPassword");
+const loginMessage = document.getElementById("mpLoginMessage");
+const loginButton = document.getElementById("mpLoginButton");
+
+document.getElementById("mpTogglePassword").addEventListener("click", () => {
+  const show = loginPassword.type === "password";
+  loginPassword.type = show ? "text" : "password";
+  document.getElementById("mpTogglePassword").textContent = show ? "HIDE" : "SHOW";
+});
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const username = loginUsername.value.trim().toLowerCase();
+  const password = loginPassword.value;
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+    loginMessage.textContent = "Username must be 3–30 characters (letters, numbers, dot, underscore or hyphen).";
+    return;
+  }
+  loginButton.disabled = true;
+  loginButton.textContent = "SIGNING IN...";
+  loginMessage.style.color = "#d8c5df";
+  loginMessage.textContent = "Checking your login...";
+  try {
+    await setPersistence(loginAuth, browserLocalPersistence);
+    await signInWithEmailAndPassword(loginAuth, `${username}@oglogin.local`, password);
+    document.body.classList.add("mp-authenticated");
+    loginMessage.textContent = "";
+  } catch (error) {
+    console.error("Login failed:", error);
+    loginMessage.style.color = "#ff9aa5";
+    loginMessage.textContent =
+      error.code === "auth/network-request-failed"
+        ? "Network error. Check your internet connection."
+        : error.code === "auth/too-many-requests"
+        ? "Too many attempts. Try again later."
+        : "Incorrect username or password.";
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "LOG IN";
+  }
+});
+
+let records={},activeGroup="ALL",todayKey="",saving=false;
+const groups=["ALL",...Object.keys(GROUPS)];
+const pad=n=>String(n).padStart(2,"0");
+const dateKey=d=>`${YEAR}-${pad(MONTH)}-${pad(d)}`;
+const dbKey=s=>String(s).replace(/[.#$\/\[\]]/g,"_");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function manilaParts(date=new Date()){
+ const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+ const g=t=>p.find(x=>x.type===t).value;
+ return {year:+g("year"),month:+g("month"),day:+g("day"),key:`${g("year")}-${g("month")}-${g("day")}`};
+}
+function statusCode(r){
+ const s=String(r?.status||"").toUpperCase();
+ return ({PRESENT:"P",P:"P",ABSENT:"A",A:"A",LATE:"L",L:"L"})[s]||"";
+}
+function statusName(code){return ({P:"PRESENT",A:"ABSENT",L:"LATE","":"NO RECORD"})[code]||"NO RECORD";}
+function recordFor(day,group,name){return records?.[dateKey(day)]?.[group]?.[dbKey(name)]||null;}
+
+/*
+ * At the start of each Manila day, finalize the previous date.
+ * Every known member without a valid attendance mark becomes ABSENT.
+ * A Firebase transaction prevents this automation from overwriting a
+ * PRESENT/LATE/ABSENT mark entered by a user or another connected client.
+ */
+let lastFinalizedDate="";
+async function finalizePreviousDay(){
+ const now=manilaParts();
+ const previous=new Date(Date.UTC(now.year,now.month-1,now.day)-86400000);
+ const y=previous.getUTCFullYear(),m=previous.getUTCMonth()+1,d=previous.getUTCDate();
+ if(y!==YEAR||m!==MONTH||d<START_DAY||d>END_DAY)return;
+ const previousKey=`${y}-${pad(m)}-${pad(d)}`;
+ if(lastFinalizedDate===previousKey)return;
+ lastFinalizedDate=previousKey;
+ try{
+  await runTransaction(ref(db,`attendance/${previousKey}`),current=>{
+   const dayData=current||{};
+   for(const [group,members] of Object.entries(GROUPS)){
+    if(!dayData[group])dayData[group]={};
+    for(const name of members){
+     const key=dbKey(name);
+     const existing=dayData[group][key];
+     if(!statusCode(existing)){
+      dayData[group][key]={
+       status:"ABSENT",
+       autoAbsent:true,
+       editedAt:new Date().toISOString(),
+       editedBy:"MIDNIGHT AUTO-ATTENDANCE"
+      };
+     }
+    }
+   }
+   return dayData;
+  },{applyLocally:false});
+  notify(`Attendance finalized for ${previousKey}. Members without attendance were marked ABSENT.`);
+ }catch(e){
+  lastFinalizedDate="";
+  console.error("Automatic absence finalization failed:",e);
+  notify("Automatic ABSENT marking failed. Check Firebase connection and permissions.",true);
+ }
+}
+function notify(message,error=false){
+ const el=$("notice");el.textContent=message;el.className="notice show"+(error?" error":"");
+ clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.className="notice",3500);
+}
+function renderTabs(){
+ $("tabs").innerHTML=groups.map(g=>`<button class="tab ${g===activeGroup?"active":""}" data-group="${g}">${g==="ALL"?"ALL GROUPS":g}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeGroup=b.dataset.group;$("search").value="";render();}));
+}
+function render(){
+ renderTabs();
+ const q=$("search").value.trim().toLowerCase();
+ const shown=activeGroup==="ALL"?Object.keys(GROUPS):[activeGroup];
+ $("groupInfo").textContent=activeGroup==="ALL"?"All Groups":activeGroup;
+ $("tableTitle").textContent=`DECEMBER ${YEAR} · DAILY ATTENDANCE`;
+ const days=Array.from({length:END_DAY-START_DAY+1},(_,i)=>START_DAY+i);
+ let html=`<table><thead><tr><th class="name">MEMBER</th>`;
+ for(const d of days){
+  const dow=new Date(Date.UTC(YEAR,MONTH-1,d)).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
+  html+=`<th class="dayhead ${dateKey(d)===todayKey?"today-col":""}" title="${dow}, December ${d}">${dow}<br>${d}</th>`;
+ }
+ html+=`<th class="total">P</th><th class="total">A</th><th class="total">L</th><th class="total">TOTAL</th></tr></thead><tbody>`;
+ let all={P:0,A:0,L:0,members:0};
+ for(const group of shown){
+  const members=GROUPS[group].filter(n=>n.toLowerCase().includes(q));
+  if(!members.length)continue;
+  html+=`<tr class="group-label"><td colspan="${days.length+5}">${group} · ${members.length} MEMBERS</td></tr>`;
+  for(const name of members){
+   const counts={P:0,A:0,L:0};let cells="";
+   for(const d of days){
+    const code=statusCode(recordFor(d,group,name));if(code)counts[code]++;
+    cells+=`<td class="day ${dateKey(d)===todayKey?"today-col":""}"><button class="mark ${code||"empty"}" data-edit="1" data-day="${d}" data-group="${esc(group)}" data-name="${esc(name)}" title="Edit ${esc(name)} · Dec ${d}: ${statusName(code)}">${code||"—"}</button></td>`;
+   }
+   const total=counts.P+counts.A+counts.L;
+   for(const k of ["P","A","L"])all[k]+=counts[k];all.members++;
+   html+=`<tr><td class="name">${esc(name)}</td>${cells}<td class="total present">${counts.P}</td><td class="total absent">${counts.A}</td><td class="total late">${counts.L}</td><td class="total">${total}</td></tr>`;
+  }
+ }
+ if(!all.members)html+=`<tr><td colspan="${days.length+5}" class="empty-state">No matching members.</td></tr>`;
+ html+=`</tbody><tfoot><tr><td class="name">TOTAL</td><td colspan="${days.length}" class="muted">ALL RECORDED MARKS</td><td class="total present">${all.P}</td><td class="total absent">${all.A}</td><td class="total late">${all.L}</td><td class="total">${all.P+all.A+all.L}</td></tr></tfoot></table>`;
+ $("tableWrap").innerHTML=html;
+ $("summary").textContent=`${all.members} members · ${all.P} present · ${all.A} absent · ${all.L} late`;
+ $("tableWrap").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editMark(b.dataset.group,b.dataset.name,+b.dataset.day)));
+}
+async function editMark(group,name,day){
+ if(saving)return;
+ const key=`attendance/${dateKey(day)}/${group}/${dbKey(name)}`;
+ const old=recordFor(day,group,name),oldCode=statusCode(old);
+ const answer=prompt(`${group} · ${name} · December ${day}, ${YEAR}\nCurrent: ${statusName(oldCode)}\n\nEnter P = Present, A = Absent, L = Late, or X = clear record:`,oldCode||"P");
+ if(answer===null)return;
+ const v=answer.trim().toUpperCase();
+ if(!["P","A","L","X"].includes(v)){notify("Invalid choice. Use P, A, L, or X.",true);return;}
+ saving=true;
+ try{
+  if(v==="X") await remove(ref(db,key));
+  else await update(ref(db,key),{status:({P:"PRESENT",A:"ABSENT",L:"LATE"})[v],editedAt:new Date().toISOString(),editedBy:"MAGENTA PREDATORS MONITOR"});
+  notify(v==="X"?"Attendance record cleared.":"Attendance updated successfully.");
+ }catch(e){notify("Save failed: "+e.message,true);}
+ finally{saving=false;}
+}
+function csvCell(v){return `"${String(v??"").replace(/"/g,'""')}"`;}
+function downloadCSV(groupList,fileName){
+ const days=Array.from({length:END_DAY-START_DAY+1},(_,i)=>START_DAY+i);
+ const rows=[["Group","Member",...days.map(d=>dateKey(d)),"Present","Absent","Late","Total"]];
+ for(const group of groupList)for(const name of GROUPS[group]){
+  const c={P:0,A:0,L:0},marks=[];
+  for(const d of days){const code=statusCode(recordFor(d,group,name));marks.push(code);if(code)c[code]++;}
+  rows.push([group,name,...marks,c.P,c.A,c.L,c.P+c.A+c.L]);
+ }
+ const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download=fileName;a.click();URL.revokeObjectURL(url);
+}
+function updateDate(){
+ const now=new Date(),p=manilaParts(now);
+ $("today").textContent=new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+ todayKey=p.key;
+ $("dateRange").textContent=`December ${START_DAY}–${END_DAY}, ${YEAR}`;
+ const isInRange=p.year===YEAR&&p.month===MONTH&&p.day>=START_DAY&&p.day<=END_DAY;
+ $("currentDay").textContent=isInRange?`TODAY: DEC ${p.day}`:"TODAY: OUTSIDE DEC 8–31";
+ const nextMidnight=Date.UTC(p.year,p.month-1,p.day+1)-8*3600000;
+ const left=Math.max(0,nextMidnight-now.getTime());
+ $("midnight").textContent=`Next date update in ${String(Math.floor(left/3600000)).padStart(2,"0")}:${String(Math.floor(left%3600000/60000)).padStart(2,"0")}:${String(Math.floor(left%60000/1000)).padStart(2,"0")} · Manila time`;
+ document.querySelectorAll(".dayhead").forEach((el,i)=>el.classList.toggle("today-col",isInRange&&i+START_DAY===p.day));
+ document.querySelectorAll("tbody td.day").forEach(el=>el.classList.toggle("today-col",isInRange&&el.cellIndex-1+START_DAY===p.day));
+}
+$("search").addEventListener("input",render);
+$("exportAll").addEventListener("click",()=>downloadCSV(Object.keys(GROUPS),`MP-ALL-GROUPS-DEC-08-31-${YEAR}.csv`));
+$("exportGroup").addEventListener("click",()=>{
+ if(activeGroup==="ALL"){notify("Choose OG1, OG2, or OG3 first, or use the group CSV buttons.",true);return;}
+ downloadCSV([activeGroup],`MP-${activeGroup}-DEC-08-31-${YEAR}.csv`);
+});
+$("csvOG1").addEventListener("click",()=>downloadCSV(["OG1"],`MP-OG1-DEC-08-31-${YEAR}.csv`));
+$("csvOG2").addEventListener("click",()=>downloadCSV(["OG2"],`MP-OG2-DEC-08-31-${YEAR}.csv`));
+$("csvOG3").addEventListener("click",()=>downloadCSV(["OG3"],`MP-OG3-DEC-08-31-${YEAR}.csv`));
+$("csvSpecial").addEventListener("click",()=>downloadCSV(["PATRON","HITMAN"],`MP-PATRON-HITMAN-DEC-08-31-${YEAR}.csv`));
+updateDate();setInterval(()=>{updateDate();finalizePreviousDay();},1000);finalizePreviousDay();
+onValue(ref(db,"attendance"),snap=>{records=snap.val()||{};$("connection").textContent="● LIVE · FIREBASE SYNCED";$("connection").className="statusline good";render();updateDate();},err=>{$("connection").textContent="Firebase error: "+err.message;$("connection").className="statusline error";notify("Unable to read Firebase attendance.",true);});
+</script>
+</body>
+</html>
