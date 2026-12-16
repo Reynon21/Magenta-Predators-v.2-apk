@@ -42,21 +42,23 @@ jobs:
             fi
           fi
 
-          if [ ! -f "61872.png" ]; then
-            echo "Hindi nakita ang 61872.png sa repository root."
+          icon_file=$(ls *.png *.jpg *.jpeg *.webp 2>/dev/null | head -n 1)
+          if [ -z "$icon_file" ]; then
+            echo "Walang image file (.png/.jpg) na nakita sa repository root. I-upload muna ang icon picture."
             exit 1
           fi
+          echo "ICON_FILE=$icon_file" >> $GITHUB_ENV
 
           cat << 'EOF' > package.json
           {
-            "name": "magenta-predators-monitoring",
-            "version": "1.0.0",
+            "name": "magenta-predators-monitoring-v2",
+            "version": "2.0.0",
             "private": true
           }
           EOF
 
           npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
-          npx cap init "MAGENTA PREDATORS" "com.magentapredators.monitoring" --web-dir www
+          npx cap init "MAGENTA PREDATORS 2.0" "com.magentapredators.monitoring.v2" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -66,10 +68,10 @@ jobs:
           import os
           from PIL import Image
 
-          src = Image.open("61872.png").convert("RGBA")
+          icon_path = os.environ["ICON_FILE"]
+          src = Image.open(icon_path).convert("RGBA")
           res_root = "android/app/src/main/res"
 
-          # Standard mipmap launcher sizes
           mipmap_sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -85,7 +87,6 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher.png"))
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
 
-          # Adaptive icon foreground sizes (108dp scale)
           fg_sizes = {
               "mipmap-mdpi": 108,
               "mipmap-hdpi": 162,
@@ -114,5 +115,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Magenta-Predators-APK
+          name: Magenta-Predators-2.0-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
