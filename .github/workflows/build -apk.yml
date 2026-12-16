@@ -1,0 +1,116 @@
+name: Build Magenta Predators APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android & Capacitor
+        run: |
+          mkdir -p www
+          if [ -f "MAGENTA_PREDATORS_MONITORING_WITH_LOGIN.html" ]; then
+            cp MAGENTA_PREDATORS_MONITORING_WITH_LOGIN.html www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            first_html=$(ls *.html 2>/dev/null | head -n 1)
+            if [ -n "$first_html" ]; then
+              cp "$first_html" www/index.html
+            else
+              echo "Walang .html file na nakita sa repository."
+              exit 1
+            fi
+          fi
+
+          if [ ! -f "61872.png" ]; then
+            echo "Hindi nakita ang 61872.png sa repository root."
+            exit 1
+          fi
+
+          cat << 'EOF' > package.json
+          {
+            "name": "magenta-predators-monitoring",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          npx cap init "MAGENTA PREDATORS" "com.magentapredators.monitoring" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply Custom App Icon
+        run: |
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("61872.png").convert("RGBA")
+          res_root = "android/app/src/main/res"
+
+          mipmap_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, size in mipmap_sizes.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+
+          for folder, size in fg_sizes.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              inner = int(size * 0.66)
+              icon_small = src.resize((inner, inner), Image.Resampling.LANCZOS)
+              offset = (size - inner) // 2
+              canvas.paste(icon_small, (offset, offset), icon_small)
+              canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          EOF
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Magenta-Predators-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
