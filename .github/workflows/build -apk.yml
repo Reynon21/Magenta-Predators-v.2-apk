@@ -69,6 +69,7 @@ jobs:
           src = Image.open("61872.png").convert("RGBA")
           res_root = "android/app/src/main/res"
 
+          # Standard mipmap launcher sizes
           mipmap_sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -84,6 +85,7 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher.png"))
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
 
+          # Adaptive icon foreground sizes (108dp scale)
           fg_sizes = {
               "mipmap-mdpi": 108,
               "mipmap-hdpi": 162,
