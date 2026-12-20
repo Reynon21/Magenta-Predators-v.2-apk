@@ -1,0 +1,11 @@
+{
+  "appId": "com.magentapredators.monitoring.v2",
+  "appName": "Magenta Predators Monitoring",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Filesystem": {}
+  }
+}
