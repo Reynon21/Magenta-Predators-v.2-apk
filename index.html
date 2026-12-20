@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -379,7 +381,7 @@ body.mp-authenticated .login-gate{display:none}
    <span><i class="dot status-dot absent"></i>ABSENT (A)</span>
    <span>— No record · Tap a day cell to edit</span>
   </div>
-  <div class="sync-tip">🔄 <strong>Live Sync with Attendance App:</strong> Kung nagkamali ng pindot (hal. <strong>ABSENT</strong> imbes na <strong>PRESENT</strong>) sa Magenta Predators Attendance App, i-tap lang ang date cell dito para itama — awtomatikong magsi-sync ito sa parehong Firebase database ng Attendance App.</div>
+  <div class="sync-tip">🔄 <strong>Quick Edit &amp; Live Sync:</strong> Tap any date cell to correct an entry (for example, switching <strong>ABSENT</strong> to <strong>PRESENT</strong>). All changes update the shared Firebase database and sync automatically with the Attendance App.</div>
   <nav class="tabs" id="tabs"></nav>
   <div class="controls csv-controls">
    <button id="csvOG1">OG1 DOWNLOAD CSV</button><button id="csvOG2">OG2 DOWNLOAD CSV</button>
@@ -404,7 +406,7 @@ body.mp-authenticated .login-gate{display:none}
     <h3 id="editTitle">Edit Attendance</h3>
     <div class="edit-meta" id="editMeta"></div>
     <div class="edit-current" id="editCurrent"></div>
-    <p class="edit-sync-note">Naka-sync ito nang live sa Magenta Predators Attendance App (Firebase).</p>
+    <p class="edit-sync-note">Updates sync live with the Magenta Predators Attendance App via Firebase.</p>
     <div class="edit-actions">
       <button type="button" class="edit-btn present" id="btnSetPresent">✓ MARK PRESENT (P)</button>
       <button type="button" class="edit-btn absent" id="btnSetAbsent">✕ MARK ABSENT (A)</button>
