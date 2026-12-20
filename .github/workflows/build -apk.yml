@@ -27,6 +27,7 @@ jobs:
 
       - name: Setup Android & Capacitor
         run: |
+          rm -rf www
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
@@ -60,6 +61,11 @@ jobs:
           npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
           npx cap init "MAGENTA PREDATORS" "com.magentapredators.monitoring.v2" --web-dir www
           npx cap add android
+
+          # Set actual Android APK versionCode and versionName
+          sed -i 's/versionCode [0-9]\+/versionCode 103/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "1.0.3"/' android/app/build.gradle
+
           npx cap sync android
 
       - name: Apply Custom App Icon
