@@ -514,7 +514,7 @@ body.mp-authenticated .login-gate{display:none}
       <button type="button" class="edit-btn present" id="btnSetPresent">✓ MARK PRESENT (P)</button>
       <button type="button" class="edit-btn absent" id="btnSetAbsent">✕ MARK ABSENT (A)</button>
       <button type="button" class="edit-btn clear" id="btnSetClear">⌫ CLEAR RECORD (X)</button>
-      <button type="button" class="edit-btn cancel" id="btnEditCancel">Cancel</button>
+      <button type="button" class="edit-btn cancel" id="btnEditCancel" onclick="document.getElementById('editModal').classList.remove('open')">Cancel</button>
     </div>
   </div>
 </div>
@@ -531,7 +531,7 @@ body.mp-authenticated .login-gate{display:none}
       <button type="button" class="edit-btn share" id="btnCsvShare">📤 Share / Save to My Files</button>
       <button type="button" class="edit-btn absent" id="btnCsvRedownload">↓ Download Again (.csv)</button>
       <button type="button" class="edit-btn copy" id="btnCsvCopy">📋 Copy CSV Text</button>
-      <button type="button" class="edit-btn cancel" id="btnCsvClose">Close</button>
+      <button type="button" class="edit-btn cancel" id="btnCsvClose" onclick="document.getElementById('csvSaveModal').classList.remove('open')">Close</button>
     </div>
   </div>
 </div>
@@ -1104,7 +1104,7 @@ $("btnSetAbsent").addEventListener("click",()=>applyEdit("A"));
 $("btnSetClear").addEventListener("click",()=>applyEdit("X"));
 $("btnEditCancel").addEventListener("click",closeEditModal);
 $("editModal").addEventListener("click",e=>{if(e.target===$("editModal"))closeEditModal();});
-$("btnCsvPicker").addEventListener("click",saveCsv);
+$("btnCsvPicker").addEventListener("click",saveCsvWithPicker);
 $("btnCsvShare").addEventListener("click",shareCsvFile);
 $("btnCsvRedownload").addEventListener("click",()=>{if(lastCsv){triggerBlobDownload(lastCsv.blob,lastCsv.fileName);notify(`Downloading ${lastCsv.fileName}…`);}});
 $("btnCsvCopy").addEventListener("click",copyCsvText);
@@ -1138,11 +1138,11 @@ function markSynced(label="LIVE · FIREBASE SYNCED"){
 }
 async function applySnapshot(data){
  records=data||{};
- await cleanupRemovedMembers();
- await migratePatronAndAzaleaaHistory();
  markSynced("LIVE · AUTO-UPDATING");
  render();
  updateDate();
+ cleanupRemovedMembers().catch(()=>{});
+ migratePatronAndAzaleaaHistory().catch(()=>{});
 }
 async function manualSync(){
  try{
@@ -1164,9 +1164,22 @@ window.addEventListener("offline",()=>{
  $("connection").className="statusline error";
  $("liveDot").className="live-dot offline";
 });
+let firebaseEverConnected=false;
+setTimeout(()=>{
+ if(!firebaseEverConnected&&$("connection").textContent.includes("Connecting")){
+  $("connection").textContent="OFFLINE · Open via GitHub Pages (HTTPS) in Chrome";
+  $("connection").className="statusline error";
+  $("liveDot").className="live-dot offline";
+ }
+},8000);
 onValue(ref(db,".info/connected"),snap=>{
  if(snap.val()===true){
+  firebaseEverConnected=true;
   $("liveDot").className="live-dot online";
+  if($("connection").textContent.includes("Connecting")||$("connection").textContent.includes("RECONNECTING")){
+   $("connection").textContent="CONNECTED · Loading records…";
+   $("connection").className="statusline good";
+  }
  }else{
   $("connection").textContent="RECONNECTING TO FIREBASE…";
   $("connection").className="statusline";
