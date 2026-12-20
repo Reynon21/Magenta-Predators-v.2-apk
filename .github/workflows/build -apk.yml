@@ -53,18 +53,32 @@ jobs:
           cat << 'EOF' > package.json
           {
             "name": "magenta-predators-monitoring",
-            "version": "1.0.3",
+            "version": "1.0.4",
             "private": true
           }
           EOF
 
           npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
           npx cap init "MAGENTA PREDATORS" "com.magentapredators.monitoring.v2" --web-dir www
+
+          # Auto-update: load live GitHub Pages URL directly
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.magentapredators.monitoring.v2",
+            "appName": "MAGENTA PREDATORS",
+            "webDir": "www",
+            "server": {
+              "url": "https://reynon21.github.io/Magenta-Predators-v.2-apk/",
+              "cleartext": false
+            }
+          }
+          EOF
+
           npx cap add android
 
           # Set actual Android APK versionCode and versionName
-          sed -i 's/versionCode [0-9]\+/versionCode 103/' android/app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "1.0.3"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 104/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "1.0.4"/' android/app/build.gradle
 
           npx cap sync android
 
@@ -123,5 +137,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Magenta-Predators-v1.0.3-APK
+          name: Magenta-Predators-v1.0.4-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
